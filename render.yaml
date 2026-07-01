@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: aptsa-portal
+    env: python
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn PT.wsgi:application"
+    envVars:
+      - key: DEBUG
+        value: "False"
