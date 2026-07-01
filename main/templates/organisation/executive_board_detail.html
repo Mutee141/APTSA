@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}{{ role.role_name }} — Executive Board{% endblock %}
+
+{% block content %}
+<style>
+.detail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+.detail-header h1 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--ink);
+    margin: 0;
+}
+.detail-header p { color: var(--muted); font-size: 14px; margin: 3px 0 0; }
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+@media (max-width: 640px) { .detail-grid { grid-template-columns: 1fr; } }
+
+.detail-field {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 18px 22px;
+    box-shadow: var(--shadow-xs);
+}
+.detail-field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--muted);
+    margin-bottom: 8px;
+}
+.detail-field .value {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.member-hero {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background: var(--grad-soft);
+    border: 1px solid rgba(14,165,233,.18);
+    border-radius: var(--radius-md);
+    padding: 24px 28px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-sm);
+}
+.member-hero-avatar {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: var(--grad);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 24px; font-weight: 800;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 4px 16px rgba(14,165,233,.35);
+}
+.member-hero-name {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 20px; font-weight: 800;
+    color: var(--ink);
+}
+.member-hero-meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+.action-bar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.btn-back { background: var(--surface-2); border: 1px solid var(--border); color: var(--ink); }
+.btn-back:hover { background: var(--border); }
+</style>
+
+<div class="detail-header">
+    <div>
+        <h1>{{ role.role_name }}</h1>
+        <p>Executive Board — Role Details</p>
+    </div>
+    <div class="action-bar">
+        <a href="{% url 'executive_board' %}" class="btn btn-back">← Back</a>
+        <a href="{% url 'executive_board_edit' role.pk %}" class="btn btn-primary">Edit Role</a>
+        <a href="{% url 'executive_board_delete' role.pk %}" class="btn" style="background:rgba(239,68,68,.1);color:#DC2626;border:1.5px solid rgba(239,68,68,.2);">Delete</a>
+    </div>
+</div>
+
+<!-- Member Hero Card -->
+{% if role.member %}
+<div class="member-hero">
+    <div class="member-hero-avatar">{{ role.member.name|slice:":1"|upper }}</div>
+    <div>
+        <div class="member-hero-name">{{ role.member.name }}</div>
+        <div class="member-hero-meta">
+            {{ role.member.email }}
+            {% if role.member.country %}&nbsp;·&nbsp; {{ role.member.country }}{% endif %}
+            {% if role.member.university %}&nbsp;·&nbsp; {{ role.member.university }}{% endif %}
+        </div>
+    </div>
+</div>
+{% else %}
+<div style="background:var(--surface-2);border:1.5px dashed var(--border);border-radius:var(--radius-md);padding:28px;text-align:center;margin-bottom:24px;">
+    <p style="color:var(--muted-lt);font-size:15px;font-weight:600;">No member assigned — Position is Vacant</p>
+</div>
+{% endif %}
+
+<div class="detail-grid">
+    <div class="detail-field">
+        <label>Role / Position</label>
+        <div class="value" style="background:var(--teal-glow);color:var(--teal);display:inline-block;padding:5px 14px;border-radius:20px;font-size:14px;">{{ role.role_name }}</div>
+    </div>
+    <div class="detail-field">
+        <label>Assigned Member</label>
+        <div class="value">{{ role.member.name|default:"— Vacant —" }}</div>
+    </div>
+    {% if role.member %}
+    <div class="detail-field">
+        <label>Email</label>
+        <div class="value" style="font-size:14px;">{{ role.member.email }}</div>
+    </div>
+    <div class="detail-field">
+        <label>Country</label>
+        <div class="value">{{ role.member.country|default:"—" }}</div>
+    </div>
+    <div class="detail-field">
+        <label>University</label>
+        <div class="value">{{ role.member.university|default:"—" }}</div>
+    </div>
+    <div class="detail-field">
+        <label>Contact</label>
+        <div class="value" style="font-size:14px;">{{ role.member.contact_number|default:"—" }}</div>
+    </div>
+    {% endif %}
+    <div class="detail-field">
+        <label>Created At</label>
+        <div class="value" style="font-size:13px;color:var(--muted);">{{ role.created_at|date:"d M Y, H:i" }}</div>
+    </div>
+    <div class="detail-field">
+        <label>Last Updated</label>
+        <div class="value" style="font-size:13px;color:var(--muted);">{{ role.updated_at|date:"d M Y, H:i" }}</div>
+    </div>
+</div>
+
+{% endblock %}

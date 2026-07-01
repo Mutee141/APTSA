@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}
+{% if status == 'ATTENDED' %}Attended{% elif status == 'NOT_ATTENDED' %}Absent{% else %}Attendance{% endif %} Participants — APTSA
+{% endblock %}
+
+{% block content %}
+
+<!-- ============ PAGE HEADER ============ -->
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            {% if status == 'ATTENDED' %}
+                Attended Participants Details
+            {% elif status == 'NOT_ATTENDED' %}
+                Absent Participants Details
+            {% else %}
+                Attendance Records
+            {% endif %}
+        </h1>
+        <p class="page-subtitle">
+            Showing records 
+            {% if sel_month != '0' and sel_year %}for period {{ sel_month }}/{{ sel_year }}
+            {% elif sel_year %}for {{ sel_year }}{% else %}across all time{% endif %}
+        </p>
+    </div>
+    <a href="{% url 'dashboard' %}{% if sel_month != '0' or sel_year %}?month={{ sel_month }}&year={{ sel_year }}{% endif %}" class="btn btn-ghost">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        Back to Dashboard
+    </a>
+</div>
+
+
+<!-- ============ TABLE CARD ============ -->
+<div class="card m-list-card" style="margin-top: 24px;">
+
+    {% if attendance_records %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Participant</th>
+                    <th>University</th>
+                    <th>Country</th>
+                    <th>Meeting</th>
+                    <th>Date &amp; Time</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for record in attendance_records %}
+                <tr>
+                    <!-- Participant -->
+                    <td>
+                        <div class="m-title-cell">
+                            <span class="m-icon" style="background: rgba(16,185,129,.1); color: #10B981;">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                            </span>
+                            <span class="m-name">{{ record.participant.name }}</span>
+                        </div>
+                    </td>
+
+                    <!-- University -->
+                    <td>
+                        <span style="font-size: 13.5px; font-weight: 500; color: var(--ink);">{{ record.participant.university.name|default:"—" }}</span>
+                    </td>
+                    
+                    <!-- Country -->
+                    <td>
+                        <span style="font-size: 13.5px; font-weight: 500; color: var(--ink);">{{ record.participant.country.name|default:"—" }}</span>
+                    </td>
+
+                    <!-- Meeting -->
+                    <td>
+                        <span style="font-size: 13.5px; font-weight: 500; color: var(--ink);">{{ record.meeting.meeting_title }}</span>
+                    </td>
+
+                    <!-- Date & Time -->
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <span class="m-date">{{ record.meeting.meeting_date }}</span>
+                            <span class="m-time">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+                                </svg>
+                                {{ record.meeting.meeting_time }}
+                            </span>
+                        </div>
+                    </td>
+
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <div style="padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 13px; color: var(--muted);">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+        <div style="display: flex; gap: 8px;">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% if status %}&status={{ status }}{% endif %}{% if sel_month %}&month={{ sel_month }}{% endif %}{% if sel_year %}&year={{ sel_year }}{% endif %}" class="btn btn-ghost btn-sm">Previous</a>
+            {% endif %}
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if status %}&status={{ status }}{% endif %}{% if sel_month %}&month={{ sel_month }}{% endif %}{% if sel_year %}&year={{ sel_year }}{% endif %}" class="btn btn-ghost btn-sm">Next</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- Empty state -->
+    <div class="empty-state">
+        <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="16" rx="2"/>
+                <path d="M16 3v4"/><path d="M8 3v4"/><path d="M3 11h18"/>
+            </svg>
+        </div>
+        <p class="empty-title">No records found</p>
+        <p class="empty-sub">There are no attendance records matching the current filters.</p>
+    </div>
+    {% endif %}
+
+</div>
+
+
+<!-- ============ PAGE STYLES ============ -->
+<style>
+/* Card */
+.m-list-card { padding: 0; }
+
+/* Table */
+.table-wrap { overflow-x: auto; }
+.table-wrap table { min-width: 640px; }
+
+/* Title cell */
+.m-title-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.m-icon {
+    width: 34px; height: 34px;
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.m-icon svg { width: 16px; height: 16px; }
+.m-name {
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 13.5px;
+}
+
+/* Date */
+.m-date {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Time */
+.m-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--muted);
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Edit Role{% else %}Add Role{% endif %} — Executive Board{% endblock %}
+
+{% block content %}
+<style>
+.form-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.form-page-header h1 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    background: var(--grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 0;
+}
+.form-page-header p { color: var(--muted); font-size: 13px; margin: 3px 0 0; }
+
+.form-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    max-width: 640px;
+}
+.form-card-header {
+    padding: 22px 28px 0;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 18px;
+    background: var(--surface-2);
+}
+.form-card-header h2 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0;
+}
+.form-card-body { padding: 28px; }
+
+.field-group {
+    margin-bottom: 22px;
+}
+.field-group:last-of-type { margin-bottom: 0; }
+
+.field-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 7px;
+}
+.field-group label .req { color: #EF4444; margin-left: 2px; }
+
+.field-group .form-control {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    background: #fff;
+    transition: border-color var(--transition), box-shadow var(--transition);
+    outline: none;
+}
+.field-group .form-control:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(14,165,233,.15);
+}
+.field-group select.form-control { appearance: auto; }
+
+.field-help {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 5px;
+}
+.field-error {
+    font-size: 12px;
+    color: #DC2626;
+    margin-top: 5px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.form-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 20px 28px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+    flex-wrap: wrap;
+}
+.btn-cancel { background: var(--surface); border: 1.5px solid var(--border); color: var(--ink); }
+.btn-cancel:hover { background: var(--border); }
+</style>
+
+<div class="form-page-header">
+    <div>
+        <h1>{% if object %}Edit Role{% else %}Add Role{% endif %}</h1>
+        <p>Executive Board › {% if object %}{{ object.role_name }}{% else %}New Position{% endif %}</p>
+    </div>
+    <a href="{% url 'executive_board' %}" class="btn btn-cancel">← Back to Board</a>
+</div>
+
+<div class="form-card">
+    <div class="form-card-header">
+        <h2>{% if object %}Update Executive Board Role{% else %}Create New Executive Board Role{% endif %}</h2>
+    </div>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="form-card-body">
+
+            <!-- Role Name -->
+            <div class="field-group">
+                <label for="{{ form.role_name.id_for_label }}">
+                    {{ form.role_name.label }} <span class="req">*</span>
+                </label>
+                {{ form.role_name }}
+                {% if form.role_name.errors %}
+                <div class="field-error">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    {{ form.role_name.errors|join:", " }}
+                </div>
+                {% endif %}
+                <div class="field-help">Examples: President, Vice President, Secretariat, Treasurer</div>
+            </div>
+
+            <!-- Member -->
+            <div class="field-group">
+                <label for="{{ form.member.id_for_label }}">{{ form.member.label }}</label>
+                {{ form.member }}
+                {% if form.member.errors %}
+                <div class="field-error">{{ form.member.errors|join:", " }}</div>
+                {% endif %}
+                <div class="field-help">Leave blank if the position is currently vacant.</div>
+            </div>
+
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                {% if object %}
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                Save Changes
+                {% else %}
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                Add Role
+                {% endif %}
+            </button>
+            <a href="{% url 'executive_board' %}" class="btn btn-cancel">Cancel</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+{% block title %}{% if form.instance.pk %}Edit University{% else %}Add University{% endif %} — APTSA{% endblock %}
+
+{% block content %}
+<style>
+    .form-page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 26px;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .form-page-header h1 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 24px;
+        font-weight: 800;
+        background: var(--grad);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+    }
+
+    .form-page-header p {
+        color: var(--muted);
+        font-size: 13.5px;
+        margin: 4px 0 0;
+    }
+
+    .form-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--muted);
+        text-decoration: none;
+        transition: var(--transition);
+    }
+
+    .form-back-link:hover {
+        color: #0284C7;
+    }
+
+    .form-back-link svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .form-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        max-width: 520px;
+        overflow: hidden;
+    }
+
+    .form-card-accent {
+        height: 5px;
+        width: 100%;
+        background: linear-gradient(90deg, #0EA5E9, #38BDF8);
+    }
+
+    .form-card-icon-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 22px 26px 0;
+    }
+
+    .form-card-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: rgba(14, 165, 233, .1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #0284C7;
+        flex-shrink: 0;
+    }
+
+    .form-card-icon svg {
+        width: 19px;
+        height: 19px;
+    }
+
+    .form-card-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--ink);
+        margin: 0;
+    }
+
+    .form-card-sub {
+        font-size: 12.5px;
+        color: var(--muted-lt);
+        margin: 2px 0 0;
+    }
+
+    .styled-form {
+        padding: 22px 26px 26px;
+    }
+
+    .styled-form p {
+        margin: 0 0 18px;
+    }
+
+    .styled-form label {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        color: var(--muted);
+        margin-bottom: 7px;
+    }
+
+    .styled-form input[type="text"],
+    .styled-form input[type="email"],
+    .styled-form input[type="number"],
+    .styled-form input[type="url"],
+    .styled-form input[type="password"],
+    .styled-form select,
+    .styled-form textarea {
+        width: 100%;
+        padding: 10px 13px;
+        font-size: 13.5px;
+        font-family: inherit;
+        color: var(--ink);
+        background: var(--surface-2);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        box-sizing: border-box;
+        transition: var(--transition);
+    }
+
+    .styled-form input:focus,
+    .styled-form select:focus,
+    .styled-form textarea:focus {
+        outline: none;
+        border-color: #0EA5E9;
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, .14);
+    }
+
+    .styled-form .helptext {
+        display: block;
+        font-size: 11.5px;
+        color: var(--muted-lt);
+        margin-top: 5px;
+    }
+
+    .styled-form ul.errorlist {
+        list-style: none;
+        margin: 6px 0 0;
+        padding: 0;
+        color: #DC2626;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .form-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-top: 4px;
+    }
+
+    .btn-save {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 10px 20px;
+        background: var(--grad);
+        color: #fff;
+        border: none;
+        border-radius: var(--radius-sm);
+        font-size: 13.5px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: var(--transition);
+        box-shadow: 0 3px 10px rgba(14, 165, 233, .25);
+    }
+
+    .btn-save:hover {
+        filter: brightness(1.06);
+        transform: translateY(-1px);
+        box-shadow: 0 5px 14px rgba(14, 165, 233, .32);
+    }
+
+    .btn-save svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .btn-cancel {
+        padding: 10px 18px;
+        background: var(--surface-2);
+        color: var(--muted);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: var(--transition);
+    }
+
+    .btn-cancel:hover {
+        background: #fff;
+        color: var(--ink);
+    }
+</style>
+
+<!-- Page Header -->
+<div class="form-page-header">
+    <div>
+        <h1>{% if form.instance.pk %}Edit University{% else %}Add University{% endif %}</h1>
+        <p>{% if form.instance.pk %}Update details for this institution{% else %}Register a new institution in the APTSA
+            network{% endif %}</p>
+    </div>
+    <a href="{% url 'university_list' %}" class="form-back-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M19 12H5" />
+            <path d="M12 19l-7-7 7-7" />
+        </svg>
+        Back to list
+    </a>
+</div>
+
+<!-- Form Card -->
+<div class="form-card">
+    <div class="form-card-accent"></div>
+    <div class="form-card-icon-row">
+        <div class="form-card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M4 21V7l8-4 8 4v14" />
+                <path d="M4 21h16" />
+                <path d="M9 21v-6h6v6" />
+                <path d="M9 11h.01" />
+                <path d="M15 11h.01" />
+                <path d="M9 7h.01" />
+                <path d="M15 7h.01" />
+            </svg>
+        </div>
+        <div>
+            <p class="form-card-title">University Details</p>
+            <p class="form-card-sub">Fields marked required must be filled in</p>
+        </div>
+    </div>
+
+    <form method="post" class="styled-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <div class="form-actions">
+            <button type="submit" class="btn-save">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M20 6L9 17l-5-5" />
+                </svg>
+                Save University
+            </button>
+            <a href="{% url 'university_list' %}" class="btn-cancel">Cancel</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

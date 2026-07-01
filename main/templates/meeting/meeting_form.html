@@ -1,0 +1,396 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Edit Meeting{% else %}Add Meeting{% endif %} — APTSA{% endblock %}
+
+{% block content %}
+<style>
+    .form-page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 26px;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .form-page-header h1 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 24px;
+        font-weight: 800;
+        background: var(--grad);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+    }
+
+    .form-page-header p {
+        color: var(--muted);
+        font-size: 13.5px;
+        margin: 4px 0 0;
+    }
+
+    .form-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--muted);
+        text-decoration: none;
+        transition: var(--transition);
+    }
+
+    .form-back-link:hover {
+        color: #0284C7;
+    }
+
+    .form-back-link svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .form-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+        max-width: 700px;
+    }
+
+    .form-card-accent {
+        height: 5px;
+        width: 100%;
+        background: linear-gradient(90deg, #0EA5E9, #38BDF8);
+    }
+
+    .form-card-icon-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 22px 28px 18px;
+        border-bottom: 1px solid var(--border);
+        background: var(--surface-2);
+    }
+
+    .form-card-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: rgba(14, 165, 233, .1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #0284C7;
+        flex-shrink: 0;
+    }
+
+    .form-card-icon svg {
+        width: 19px;
+        height: 19px;
+    }
+
+    .form-card-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--ink);
+        margin: 0;
+    }
+
+    .form-card-sub {
+        font-size: 12.5px;
+        color: var(--muted-lt);
+        margin: 2px 0 0;
+    }
+
+    .form-card-body {
+        padding: 28px;
+    }
+
+    .field-group {
+        margin-bottom: 22px;
+    }
+
+    .field-group:last-of-type {
+        margin-bottom: 0;
+    }
+
+    .field-group label {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        color: var(--muted);
+        margin-bottom: 7px;
+    }
+
+    .field-group label .req {
+        color: #EF4444;
+        margin-left: 2px;
+        text-transform: none;
+    }
+
+    .field-group .form-control {
+        width: 100%;
+        padding: 10px 13px;
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-family: 'Inter', sans-serif;
+        font-size: 13.5px;
+        color: var(--ink);
+        background: var(--surface-2);
+        box-sizing: border-box;
+        transition: var(--transition);
+        outline: none;
+    }
+
+    .field-group .form-control:focus {
+        border-color: #0EA5E9;
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, .14);
+    }
+
+    .field-group select.form-control {
+        appearance: auto;
+    }
+
+    .field-help {
+        font-size: 11.5px;
+        color: var(--muted-lt);
+        margin-top: 5px;
+    }
+
+    .field-error {
+        font-size: 12px;
+        color: #DC2626;
+        font-weight: 600;
+        margin-top: 5px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    /* Stylised multi-select hint */
+    .multi-select-hint {
+        background: rgba(14, 165, 233, .06);
+        border: 1px solid rgba(14, 165, 233, .18);
+        border-radius: var(--radius-sm);
+        padding: 8px 14px;
+        font-size: 12px;
+        color: #0284C7;
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .form-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 18px 28px;
+        border-top: 1px solid var(--border);
+        background: var(--surface-2);
+        flex-wrap: wrap;
+    }
+
+    .btn-save {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 10px 20px;
+        background: var(--grad);
+        color: #fff;
+        border: none;
+        border-radius: var(--radius-sm);
+        font-size: 13.5px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: var(--transition);
+        box-shadow: 0 3px 10px rgba(14, 165, 233, .25);
+        text-decoration: none;
+    }
+
+    .btn-save:hover {
+        filter: brightness(1.06);
+        transform: translateY(-1px);
+        box-shadow: 0 5px 14px rgba(14, 165, 233, .32);
+    }
+
+    .btn-save svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .btn-cancel {
+        padding: 10px 18px;
+        background: #fff;
+        color: var(--muted);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: var(--transition);
+    }
+
+    .btn-cancel:hover {
+        background: var(--surface-2);
+        color: var(--ink);
+    }
+</style>
+
+<div class="form-page-header">
+    <div>
+        <h1>{% if object %}Edit Meeting{% else %}Add Meeting{% endif %}</h1>
+        <p>{% if object %}Update details for “{{ object.meeting_title }}”{% else %}Schedule a new session and invite
+            participants{% endif %}</p>
+    </div>
+    <a href="{% url 'meeting_list' %}" class="form-back-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M19 12H5" />
+            <path d="M12 19l-7-7 7-7" />
+        </svg>
+        Back to list
+    </a>
+</div>
+
+<div class="form-card">
+    <div class="form-card-accent"></div>
+    <div class="form-card-icon-row">
+        <div class="form-card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="16" rx="2" />
+                <path d="M16 3v4" />
+                <path d="M8 3v4" />
+                <path d="M3 11h18" />
+            </svg>
+        </div>
+        <div>
+            <p class="form-card-title">{% if object %}Update Meeting Information{% else %}Create New Meeting{% endif %}
+            </p>
+            <p class="form-card-sub">Fields marked required must be filled in</p>
+        </div>
+    </div>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="form-card-body">
+
+            <!-- Title -->
+            <div class="field-group">
+                <label for="{{ form.meeting_title.id_for_label }}">
+                    {{ form.meeting_title.label }} <span class="req">*</span>
+                </label>
+                {{ form.meeting_title }}
+                {% if form.meeting_title.errors %}
+                <div class="field-error">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    {{ form.meeting_title.errors|join:", " }}
+                </div>
+                {% endif %}
+                <div class="field-help">Example: Monthly General Meeting</div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <!-- Date -->
+                <div class="field-group">
+                    <label for="{{ form.meeting_date.id_for_label }}">
+                        {{ form.meeting_date.label }} <span class="req">*</span>
+                    </label>
+                    <input type="date" name="{{ form.meeting_date.name }}"
+                        value="{{ form.meeting_date.value|default_if_none:''|date:'Y-m-d' }}" class="form-control"
+                        required id="{{ form.meeting_date.id_for_label }}">
+                    {% if form.meeting_date.errors %}
+                    <div class="field-error">{{ form.meeting_date.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Time -->
+                <div class="field-group">
+                    <label for="{{ form.meeting_time.id_for_label }}">
+                        {{ form.meeting_time.label }} <span class="req">*</span>
+                    </label>
+                    <input type="time" name="{{ form.meeting_time.name }}"
+                        value="{{ form.meeting_time.value|default_if_none:''|time:'H:i' }}" class="form-control"
+                        required id="{{ form.meeting_time.id_for_label }}">
+                    {% if form.meeting_time.errors %}
+                    <div class="field-error">{{ form.meeting_time.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Participants -->
+            <div class="field-group">
+                <label for="{{ form.participants.id_for_label }}">{{ form.participants.label }}</label>
+                {{ form.participants }}
+                {% if form.participants.errors %}
+                <div class="field-error">{{ form.participants.errors|join:", " }}</div>
+                {% endif %}
+                <div class="multi-select-hint">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    Hold <strong>Ctrl</strong> (or <strong>Cmd</strong> on Mac) to select multiple participants.
+                </div>
+            </div>
+
+            <!-- Remarks -->
+            <div class="field-group">
+                <label for="{{ form.remarks.id_for_label }}">{{ form.remarks.label }}</label>
+                {{ form.remarks }}
+                {% if form.remarks.errors %}
+                <div class="field-error">{{ form.remarks.errors|join:", " }}</div>
+                {% endif %}
+                <div class="field-help">Any additional notes or agenda items.</div>
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-save">
+                {% if object %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M20 6L9 17l-5-5" />
+                </svg>
+                Save Changes
+                {% else %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M12 5v14" />
+                    <path d="M5 12h14" />
+                </svg>
+                Create Meeting
+                {% endif %}
+            </button>
+            <a href="{% url 'meeting_list' %}" class="btn-cancel">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<!-- Auto-apply form-control class to all inputs except date/time handled manually -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const inputs = document.querySelectorAll('.field-group input, .field-group select, .field-group textarea');
+        inputs.forEach(input => {
+            if (!input.classList.contains('form-control') && input.type !== 'checkbox' && input.type !== 'radio') {
+                input.classList.add('form-control');
+            }
+        });
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+{% block title %}{{ department.name }} — Department Details{% endblock %}
+
+{% block content %}
+<style>
+.dept-detail-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 28px; flex-wrap: wrap; gap: 14px;
+}
+.dept-detail-header h1 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 24px; font-weight: 800;
+    color: var(--ink); margin: 0;
+}
+.dept-detail-header p { color: var(--muted); font-size: 14px; margin: 3px 0 0; }
+
+.action-bar { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn-back { background: var(--surface-2); border: 1.5px solid var(--border); color: var(--ink); }
+.btn-back:hover { background: var(--border); }
+
+/* Stats strip */
+.stats-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+}
+.stat-tile {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-xs);
+    text-align: center;
+}
+.stat-tile .st-value {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 32px; font-weight: 800;
+    background: var(--grad);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+.stat-tile .st-label {
+    font-size: 12px; font-weight: 600;
+    color: var(--muted); text-transform: uppercase; letter-spacing: .07em;
+    margin-top: 4px;
+}
+
+/* Head hero */
+.head-hero {
+    background: var(--grad-soft);
+    border: 1px solid rgba(14,165,233,.18);
+    border-radius: var(--radius-md);
+    padding: 22px 26px;
+    display: flex; align-items: center; gap: 18px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-sm);
+}
+.head-hero-avatar {
+    width: 58px; height: 58px; border-radius: 50%;
+    background: var(--grad);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 22px; font-weight: 800;
+    color: #fff; flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(14,165,233,.3);
+}
+.head-hero-tag {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .1em; color: var(--teal); margin-bottom: 4px;
+}
+.head-hero-name {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 18px; font-weight: 800; color: var(--ink);
+}
+.head-hero-meta { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+/* Members grid */
+.members-section { margin-bottom: 24px; }
+.section-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 15px; font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+}
+.members-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+}
+.member-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: var(--shadow-xs);
+    transition: var(--transition);
+}
+.member-card:hover { box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+.member-card-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--grad);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 14px; font-weight: 800; flex-shrink: 0;
+}
+.member-card-name { font-size: 14px; font-weight: 700; color: var(--ink); }
+.member-card-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* Detail fields */
+.detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+@media (max-width: 520px) { .detail-grid { grid-template-columns: 1fr; } }
+.detail-field {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+    box-shadow: var(--shadow-xs);
+}
+.detail-field label {
+    display: block; font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .1em;
+    color: var(--muted); margin-bottom: 6px;
+}
+.detail-field .value { font-size: 15px; font-weight: 600; color: var(--ink); }
+</style>
+
+<div class="dept-detail-header">
+    <div>
+        <h1>{{ department.name }}</h1>
+        <p>Departments › Detail View</p>
+    </div>
+    <div class="action-bar">
+        <a href="{% url 'department_list' %}" class="btn btn-back">← Back</a>
+        <a href="{% url 'department_edit' department.pk %}" class="btn btn-primary">Edit Department</a>
+        <a href="{% url 'department_delete' department.pk %}" class="btn" style="background:rgba(239,68,68,.1);color:#DC2626;border:1.5px solid rgba(239,68,68,.2);">Delete</a>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-strip">
+    <div class="stat-tile">
+        <div class="st-value">{{ department.members.count }}</div>
+        <div class="st-label">Members</div>
+    </div>
+    <div class="stat-tile">
+        <div class="st-value">{% if department.head %}1{% else %}0{% endif %}</div>
+        <div class="st-label">Head Assigned</div>
+    </div>
+    <div class="stat-tile">
+        <div class="st-value" style="font-size:16px;">{{ department.created_at|date:"d M Y" }}</div>
+        <div class="st-label">Created</div>
+    </div>
+</div>
+
+<!-- Department Head -->
+{% if department.head %}
+<div class="head-hero">
+    <div class="head-hero-avatar">{{ department.head.name|slice:":1"|upper }}</div>
+    <div>
+        <div class="head-hero-tag">Department Head</div>
+        <div class="head-hero-name">{{ department.head.name }}</div>
+        <div class="head-hero-meta">
+            {{ department.head.email }}
+            {% if department.head.country %}&nbsp;·&nbsp; {{ department.head.country }}{% endif %}
+        </div>
+    </div>
+</div>
+{% else %}
+<div style="background:var(--surface-2);border:1.5px dashed var(--border);border-radius:var(--radius-md);padding:22px;text-align:center;margin-bottom:24px;">
+    <p style="color:var(--muted-lt);font-size:14px;font-weight:600;">No Department Head Assigned</p>
+</div>
+{% endif %}
+
+<!-- Members -->
+<div class="card" style="padding:24px;border-radius:var(--radius-md);box-shadow:var(--shadow-sm);margin-bottom:24px;">
+    <div class="members-section">
+        <div class="section-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Members &nbsp;
+            <span style="background:var(--grad-soft);color:var(--teal);border:1px solid rgba(14,165,233,.2);border-radius:99px;padding:2px 10px;font-size:12px;">{{ department.members.count }}</span>
+        </div>
+        {% if department.members.all %}
+        <div class="members-grid">
+            {% for member in department.members.all %}
+            <div class="member-card">
+                <div class="member-card-avatar">{{ member.name|slice:":1"|upper }}</div>
+                <div>
+                    <div class="member-card-name">{{ member.name }}</div>
+                    <div class="member-card-meta">{{ member.email }}</div>
+                    {% if member.country %}
+                    <div class="member-card-meta">{{ member.country }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="color:var(--muted-lt);font-style:italic;text-align:center;padding:20px;">No members assigned to this department yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Metadata -->
+<div class="detail-grid">
+    <div class="detail-field">
+        <label>Department Name</label>
+        <div class="value">{{ department.name }}</div>
+    </div>
+    <div class="detail-field">
+        <label>Total Members</label>
+        <div class="value">{{ department.members.count }}</div>
+    </div>
+    <div class="detail-field">
+        <label>Created At</label>
+        <div class="value" style="font-size:13px;color:var(--muted);">{{ department.created_at|date:"d M Y, H:i" }}</div>
+    </div>
+    <div class="detail-field">
+        <label>Last Updated</label>
+        <div class="value" style="font-size:13px;color:var(--muted);">{{ department.updated_at|date:"d M Y, H:i" }}</div>
+    </div>
+</div>
+
+{% endblock %}
