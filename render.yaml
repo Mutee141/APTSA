@@ -3,7 +3,7 @@ services:
     name: aptsa-portal
     env: python
     buildCommand: "./build.sh"
-    startCommand: "gunicorn PT.wsgi:application"
+    startCommand: "python manage.py migrate && python create_admin.py && gunicorn PT.wsgi:application"
     envVars:
       - key: DEBUG
         value: "False"
