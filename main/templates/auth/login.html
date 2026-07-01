@@ -1,85 +1,232 @@
+{% load static %}
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Login</title>
+    <meta charset="UTF-8">
+    <title>Login — APTSA Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    
     <style>
-        body {
+        :root {
+            --ink: #0B0F19;
+            --ink-soft: #1A2133;
+            --muted: #64748B;
+            --muted-lt: #A0AEC0;
+            --teal: #06B6D4;
+            --indigo: #6366F1;
+            --violet: #8B5CF6;
+            --bg: #F5F7FB;
+            --surface: #FFFFFF;
+            --border: #E7EBF1;
+            --grad: linear-gradient(135deg, #06B6D4 0%, #6366F1 55%, #8B5CF6 100%);
+            --shadow: 0 20px 48px rgba(15, 23, 42, 0.08);
+            --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
             margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f2f4f8;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg);
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(6, 182, 212, 0.06), transparent 45%),
+                radial-gradient(circle at 100% 100%, rgba(139, 92, 246, 0.06), transparent 45%);
+            background-attachment: fixed;
+            min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            padding: 24px;
+            -webkit-font-smoothing: antialiased;
         }
 
-        .login-box {
-            background: #fff;
-            padding: 30px;
-            width: 320px;
-            border-radius: 10px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        .login-container {
+            width: 100%;
+            max-width: 440px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
 
-        .login-box h2 {
+        /* Accent top stripe */
+        .login-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--grad);
+        }
+
+        .header {
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 32px;
         }
 
-        .login-box form {
+        .logo {
+            height: 52px;
+            width: auto;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
+        }
+
+        .title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--ink);
+            letter-spacing: -0.4px;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        form {
             display: flex;
             flex-direction: column;
         }
 
-        .login-box button {
-            margin-top: 15px;
-            padding: 10px;
-            background: #007bff;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 16px;
+        form p {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
 
-        .login-box button:hover {
-            background: #0056b3;
+        form label {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
         }
 
-        .error {
-            color: red;
-            text-align: center;
-            margin-top: 10px;
-        }
-
-        input {
+        form input {
             width: 100%;
-            padding: 8px;
-            margin: 5px 0 10px 0;
-            border: 1px solid #ccc;
-            border-radius: 5px;
+            padding: 12px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface);
+            font-size: 13.5px;
+            color: var(--ink);
+            transition: var(--transition);
         }
 
-        label {
-            font-weight: bold;
+        form input:focus {
+            outline: none;
+            border-color: var(--teal);
+            box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.12);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: var(--grad);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.25);
+            transition: var(--transition);
+            margin-top: 8px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-1.5px);
+            box-shadow: 0 8px 22px rgba(99, 102, 241, 0.32);
+            filter: brightness(1.04);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .error-message {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(244, 63, 94, 0.08);
+            border: 1.5px solid rgba(244, 63, 94, 0.16);
+            color: #E11D48;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 24px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .error-message svg {
+            flex-shrink: 0;
+        }
+
+        .footer-tagline {
+            text-align: center;
+            font-size: 11px;
+            color: var(--muted-lt);
+            margin-top: 32px;
+            font-weight: 500;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
     </style>
 </head>
-
 <body>
 
-<div class="login-box">
-    <h2>Login</h2>
+<div class="login-container">
+    <div class="header">
+        <img src="{% static 'aptsa/img/logo.jpeg' %}" alt="APTSA Portal" class="logo">
+        <h2 class="title">Welcome Back</h2>
+        <p class="subtitle">Log in to manage APTSA meetings & attendance</p>
+    </div>
+
+    {% if form.errors %}
+    <div class="error-message">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        Invalid username or password. Please try again.
+    </div>
+    {% endif %}
 
     <form method="post">
         {% csrf_token %}
         {{ form.as_p }}
-        <button type="submit">Login</button>
+        <button type="submit" class="btn-submit">Log In</button>
     </form>
 
-    {% if form.errors %}
-        <p class="error">Invalid username or password</p>
-    {% endif %}
+    <div class="footer-tagline">
+        Asia Physical Therapy Student Association
+    </div>
 </div>
 
 </body>
